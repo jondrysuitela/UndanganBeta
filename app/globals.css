@@ -1,0 +1,14 @@
+/* Gaya halaman aplikasi (login, dashboard). Gaya undangan ada di /public/rangkai/rangkai.css */
+.app{max-width:960px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px)}
+.app h1{font-size:clamp(36px,5vw,52px);margin-bottom:8px}
+.app .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px;flex-wrap:wrap}
+.app .card2{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
+.app .row2{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.app .grow{flex:1;min-width:200px}
+.app input{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.app .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--blush)}
+.app .pill.pub{background:#d8efd9;color:#1d4d22}
+.app .err{color:var(--ver);font-size:14px;margin:8px 0 0}
+.app .muted{color:var(--mut);font-size:14px}
+.app .acts2{display:flex;gap:8px;flex-wrap:wrap}
+.app .acts2 a,.app .acts2 button{min-height:40px;padding:0 14px;font-size:14px}
