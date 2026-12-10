@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import Engine from '@/components/Engine';
+import GuestTicket from '@/components/GuestTicket';
 import type { Invitation } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -29,5 +30,11 @@ export default async function Guest({ params }: { params: Promise<{ slug: string
   if (!inv) notFound();
   const isOwner = !!uid && uid === inv.owner;
   if (inv.status !== 'published' && !isOwner) notFound();
-  return <Engine mode="guest" inv={inv} isOwner={isOwner} />;
+  const d = inv.data as { g1?: string; g2?: string };
+  return (
+    <>
+      <Engine mode="guest" inv={inv} isOwner={isOwner} />
+      <GuestTicket couple={`${d.g1 || ''} & ${d.g2 || ''}`} />
+    </>
+  );
 }

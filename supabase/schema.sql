@@ -197,3 +197,115 @@ drop policy if exists "photos: pemilik hapus" on storage.objects;
 create policy "photos: pemilik hapus" on storage.objects for delete to authenticated
   using (bucket_id = 'photos' and exists (
     select 1 from public.invitations i where i.id::text = (storage.foldername(name))[1] and i.owner = auth.uid()));
+-- ---------- Tahap 1: daftar tamu, QR check-in, statistik ----------
+-- Daftar tamu milik pengantin. code = isi QR & bagian link (?g=code)
+create table if not exists public.guests (
+  id            uuid primary key default gen_random_uuid(),
+  invitation_id uuid not null references public.invitations(id) on delete cascade,
+  code          text not null default substr(replace(gen_random_uuid()::text,'-',''),1,10),
+  name          text not null check (char_length(name) between 1 and 60),
+  grp           text check (char_length(grp) <= 30),
+  seats         int not null default 2 check (seats between 1 and 20),
+  phone         text check (char_length(phone) <= 20),
+  created_at    timestamptz not null default now(),
+  unique (invitation_id, code)
+);
+create index if not exists guests_inv_idx on public.guests(invitation_id, created_at);
+
+-- kunci rahasia link penerima tamu (hanya pengantin yang bisa membaca)
+create table if not exists public.checkin_keys (
+  invitation_id uuid primary key references public.invitations(id) on delete cascade,
+  key           text not null default replace(gen_random_uuid()::text,'-','')
+);
+
+-- perangkat penerima tamu yang sudah memasukkan kunci yang benar
+create table if not exists public.ushers (
+  invitation_id uuid not null references public.invitations(id) on delete cascade,
+  uid           uuid not null default auth.uid(),
+  key           text not null,
+  name          text check (char_length(name) <= 40),
+  created_at    timestamptz not null default now(),
+  primary key (invitation_id, uid)
+);
+
+create table if not exists public.checkins (
+  id            uuid primary key default gen_random_uuid(),
+  invitation_id uuid not null references public.invitations(id) on delete cascade,
+  guest_id      uuid references public.guests(id) on delete cascade,
+  walkin_name   text check (char_length(walkin_name) <= 60),
+  people        int not null default 1 check (people between 1 and 20),
+  by_uid        uuid not null default auth.uid(),
+  created_at    timestamptz not null default now(),
+  check (guest_id is not null or walkin_name is not null)
+);
+create unique index if not exists checkins_once on public.checkins(guest_id) where guest_id is not null;
+create index if not exists checkins_inv_idx on public.checkins(invitation_id, created_at desc);
+
+-- kunjungan undangan (satu baris per perangkat per undangan)
+create table if not exists public.opens (
+  invitation_id uuid not null references public.invitations(id) on delete cascade,
+  visitor       uuid not null default auth.uid(),
+  guest_code    text check (char_length(guest_code) <= 20),
+  created_at    timestamptz not null default now(),
+  primary key (invitation_id, visitor)
+);
+
+-- fungsi bantu di skema privat (tidak terbuka lewat API)
+create or replace function private.is_owner(inv_id uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.invitations i where i.id = inv_id and i.owner = auth.uid())
+$$;
+create or replace function private.key_ok(inv_id uuid, k text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.checkin_keys c where c.invitation_id = inv_id and c.key = k)
+$$;
+create or replace function private.is_usher(inv_id uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.ushers u join public.checkin_keys c using (invitation_id)
+                 where u.invitation_id = inv_id and u.uid = auth.uid() and u.key = c.key)
+$$;
+revoke all on function private.is_owner(uuid), private.key_ok(uuid,text), private.is_usher(uuid) from public;
+grant execute on function private.is_owner(uuid), private.key_ok(uuid,text), private.is_usher(uuid) to anon, authenticated;
+
+alter table public.guests enable row level security;
+drop policy if exists "tamu: pemilik kelola" on public.guests;
+create policy "tamu: pemilik kelola" on public.guests for all
+  using (private.is_owner(invitation_id)) with check (private.is_owner(invitation_id));
+drop policy if exists "tamu: penerima baca" on public.guests;
+create policy "tamu: penerima baca" on public.guests for select using (private.is_usher(invitation_id));
+
+alter table public.checkin_keys enable row level security;
+drop policy if exists "kunci: pemilik" on public.checkin_keys;
+create policy "kunci: pemilik" on public.checkin_keys for all
+  using (private.is_owner(invitation_id)) with check (private.is_owner(invitation_id));
+
+alter table public.ushers enable row level security;
+drop policy if exists "penerima: daftar dengan kunci" on public.ushers;
+create policy "penerima: daftar dengan kunci" on public.ushers for insert
+  with check (uid = auth.uid() and private.key_ok(invitation_id, key));
+drop policy if exists "penerima: baca" on public.ushers;
+create policy "penerima: baca" on public.ushers for select using (uid = auth.uid() or private.is_owner(invitation_id));
+drop policy if exists "penerima: pemilik hapus" on public.ushers;
+create policy "penerima: pemilik hapus" on public.ushers for delete using (private.is_owner(invitation_id));
+
+alter table public.checkins enable row level security;
+drop policy if exists "hadir: baca" on public.checkins;
+create policy "hadir: baca" on public.checkins for select
+  using (private.is_owner(invitation_id) or private.is_usher(invitation_id));
+drop policy if exists "hadir: catat" on public.checkins;
+create policy "hadir: catat" on public.checkins for insert
+  with check (by_uid = auth.uid() and (private.is_owner(invitation_id) or private.is_usher(invitation_id))
+    and (guest_id is null or exists (select 1 from public.guests g where g.id = guest_id and g.invitation_id = checkins.invitation_id)));
+drop policy if exists "hadir: hapus" on public.checkins;
+create policy "hadir: hapus" on public.checkins for delete
+  using (private.is_owner(invitation_id) or private.is_usher(invitation_id));
+
+alter table public.opens enable row level security;
+drop policy if exists "buka: catat" on public.opens;
+create policy "buka: catat" on public.opens for insert with check (
+  visitor = auth.uid() and exists (select 1 from public.invitations i where i.id = invitation_id and i.status = 'published' and i.owner <> auth.uid()));
+drop policy if exists "buka: pemilik baca" on public.opens;
+create policy "buka: pemilik baca" on public.opens for select using (private.is_owner(invitation_id));
+drop policy if exists "penerima: ganti kunci" on public.ushers;
+create policy "penerima: ganti kunci" on public.ushers for update
+  using (uid = auth.uid()) with check (uid = auth.uid() and private.key_ok(invitation_id, key));

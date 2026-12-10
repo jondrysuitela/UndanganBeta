@@ -59,6 +59,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               <div className="acts2">
                 <a className="btn fill" href={`/buat/${inv.id}`}>Edit</a>
                 <a className="btn" href={`/${inv.slug}`} target="_blank" rel="noopener">Lihat</a>
+                <a className="btn" href={`/dashboard/${inv.id}/tamu`}>Tamu &amp; check-in</a>
                 <a className="btn" href={`/${inv.slug}#kamera`} target="_blank" rel="noopener">Kamera</a>
               </div>
             </div>

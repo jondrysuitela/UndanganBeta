@@ -20,6 +20,15 @@ export function createApi(sb: SupabaseClient, inv: Invitation | null, mode: 'stu
     return anon.user?.id ?? null;
   })();
 
+  // catat kunjungan sekali per perangkat (untuk statistik pengantin)
+  if (mode === 'guest' && inv?.status === 'published') {
+    ready.then(async (uid) => {
+      if (!uid || uid === inv.owner) return;
+      const g = (new URLSearchParams(location.search).get('g') || '').slice(0, 20) || null;
+      await sb.from('opens').upsert({ invitation_id: inv.id, visitor: uid, guest_code: g }, { onConflict: 'invitation_id,visitor', ignoreDuplicates: true });
+    }).catch(() => {});
+  }
+
   const need = async () => {
     const uid = await ready;
     if (!uid) throw new Error('Sesi belum siap, muat ulang halaman');
