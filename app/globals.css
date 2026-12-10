@@ -29,3 +29,4 @@
 .tkt-btn{position:fixed;left:12px;top:12px;z-index:60;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:#16110fdd;color:#fff;font:600 13px/1 'Figtree',sans-serif;display:flex;align-items:center;gap:8px;backdrop-filter:blur(8px);cursor:pointer}
 .tkt{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#000a;padding:20px}.tkt>div{background:#fff;color:#1d1715;border-radius:22px;padding:24px;max-width:340px;width:100%;text-align:center;font-family:'Figtree',sans-serif}
 .tkt img{width:100%;image-rendering:pixelated}.tkt h3{font:400 28px/1.15 'Instrument Serif',Georgia,serif;margin:6px 0 2px}.tkt p{font-size:14px;color:#6d625d;margin:4px 0}.tkt button{margin-top:12px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid #ddd;background:none;font:600 14px 'Figtree',sans-serif;cursor:pointer}
+.app label{display:grid;gap:6px;font-size:14px;font-weight:600}

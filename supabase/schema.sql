@@ -24,7 +24,7 @@ create index if not exists invitations_owner_idx on public.invitations(owner);
 -- slug yang tidak boleh dipakai (bentrok dengan halaman aplikasi)
 create or replace function public.slug_reserved(s text) returns boolean
 language sql immutable set search_path = public as $$
-  select s = any (array['login','logout','dashboard','buat','auth','api','tema','harga','admin','kamera','_next','favicon.ico','rangkai'])
+  select s = any (array['login','logout','dashboard','buat','auth','api','tema','harga','admin','kamera','_next','favicon.ico','rangkai','reseller','mitra','promo'])
 $$;
 alter table public.invitations drop constraint if exists invitations_slug_not_reserved;
 alter table public.invitations add constraint invitations_slug_not_reserved check (not public.slug_reserved(slug));
@@ -309,3 +309,90 @@ create policy "buka: pemilik baca" on public.opens for select using (private.is_
 drop policy if exists "penerima: ganti kunci" on public.ushers;
 create policy "penerima: ganti kunci" on public.ushers for update
   using (uid = auth.uid()) with check (uid = auth.uid() and private.key_ok(invitation_id, key));
+-- ---------- Tahap 2: kode promo, reseller, komisi ----------
+create table if not exists public.admins (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
+alter table public.admins enable row level security; -- hanya service role
+
+create table if not exists public.resellers (
+  id             uuid primary key default gen_random_uuid(),
+  user_id        uuid not null unique default auth.uid() references auth.users(id) on delete cascade,
+  name           text not null check (char_length(name) between 2 and 60),
+  phone          text check (char_length(phone) <= 20),
+  bank           text check (char_length(bank) <= 80),
+  code           text not null unique check (code ~ '^[A-Z0-9]{4,16}$'),
+  status         text not null default 'pending' check (status in ('pending','active','suspended')),
+  commission_pct int  not null default 20 check (commission_pct between 0 and 60),
+  created_at     timestamptz not null default now()
+);
+create or replace function public.guard_reseller() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if auth.role() is distinct from 'service_role' and current_user not in ('postgres','supabase_admin','service_role') then
+    if tg_op = 'INSERT' then
+      new.status := 'pending'; new.commission_pct := 20; new.user_id := auth.uid();
+    else
+      new.status := old.status; new.commission_pct := old.commission_pct; new.user_id := old.user_id;
+      if old.status <> 'pending' then new.code := old.code; end if;
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists resellers_guard on public.resellers;
+create trigger resellers_guard before insert or update on public.resellers
+for each row execute function public.guard_reseller();
+alter table public.resellers enable row level security;
+drop policy if exists "reseller: diri sendiri" on public.resellers;
+create policy "reseller: diri sendiri" on public.resellers for select using (user_id = auth.uid());
+drop policy if exists "reseller: daftar" on public.resellers;
+create policy "reseller: daftar" on public.resellers for insert
+  with check (user_id = auth.uid() and coalesce((auth.jwt()->>'is_anonymous')::boolean,false) = false);
+drop policy if exists "reseller: ubah" on public.resellers;
+create policy "reseller: ubah" on public.resellers for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create table if not exists public.promos (
+  code        text primary key check (code ~ '^[A-Z0-9]{4,24}$'),
+  kind        text not null default 'percent' check (kind in ('percent','amount')),
+  value       int  not null check (value > 0),
+  plans       text[] not null default '{premium,eksklusif}',
+  max_uses    int check (max_uses > 0),
+  used        int  not null default 0,
+  starts_at   timestamptz,
+  ends_at     timestamptz,
+  reseller_id uuid references public.resellers(id) on delete cascade,
+  active      boolean not null default true,
+  note        text,
+  created_at  timestamptz not null default now(),
+  check (kind <> 'percent' or value <= 100)
+);
+alter table public.promos enable row level security;
+create or replace function private.my_reseller() returns uuid
+language sql stable security definer set search_path = public as $$
+  select id from public.resellers where user_id = auth.uid()
+$$;
+revoke all on function private.my_reseller() from public;
+grant execute on function private.my_reseller() to authenticated;
+drop policy if exists "promo: reseller baca miliknya" on public.promos;
+create policy "promo: reseller baca miliknya" on public.promos for select using (reseller_id = private.my_reseller());
+
+alter table public.payments add column if not exists list_price int;
+alter table public.payments add column if not exists discount int not null default 0;
+alter table public.payments add column if not exists promo_code text;
+
+create table if not exists public.commissions (
+  order_id    text primary key references public.payments(order_id) on delete cascade,
+  reseller_id uuid not null references public.resellers(id) on delete cascade,
+  plan        text not null,
+  sale        int  not null,
+  amount      int  not null,
+  status      text not null default 'approved' check (status in ('approved','paid','void')),
+  paid_at     timestamptz,
+  created_at  timestamptz not null default now()
+);
+create index if not exists commissions_res_idx on public.commissions(reseller_id, created_at desc);
+alter table public.commissions enable row level security;
+drop policy if exists "komisi: reseller baca" on public.commissions;
+create policy "komisi: reseller baca" on public.commissions for select using (reseller_id = private.my_reseller());
+-- jadikan akun Anda admin (ganti email):
+-- insert into public.admins(user_id) select id from auth.users where email = 'anda@contoh.com';

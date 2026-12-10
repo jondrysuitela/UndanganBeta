@@ -51,7 +51,7 @@ rep("sync();LS.set('rk_data',D);drawWz();renderPhone();toast('Formulir dikosongk
 
 # pembayaran saat memilih paket
 rep("if(d.plan){D.plan=d.plan;",
-    "if(d.plan&&API&&MODE==='builder'){if(d.plan===D.plan||d.plan==='lembar'){toast(d.plan===D.plan?'Paket ini sudah aktif':'Paket aktif tidak diturunkan dari sini');return}b.disabled=true;try{const r=await API.checkout(d.plan);if(r&&r.url){location.href=r.url;return}toast((r&&r.message)||'Pembayaran belum tersedia')}catch(e){toast(e.message||'Gagal membuat pembayaran')}b.disabled=false;return}\n if(d.plan){D.plan=d.plan;")
+    "if(d.plan&&API&&MODE==='builder'){if(d.plan===D.plan||d.plan==='lembar'){toast(d.plan===D.plan?'Paket ini sudah aktif':'Paket aktif tidak diturunkan dari sini');return}b.disabled=true;try{const r=await API.checkout(d.plan,(($('#promoIn')||{}).value||'').trim());if(r&&r.url){location.href=r.url;return}if(r&&r.activated){toast(r.message);setTimeout(()=>location.reload(),1600);return}toast((r&&r.message)||'Pembayaran belum tersedia')}catch(e){toast(e.message||'Gagal membuat pembayaran')}b.disabled=false;return}\n if(d.plan){D.plan=d.plan;")
 rep("Harga contoh. Pembayaran belum tersambung di versi ini.",
     "${MODE==='builder'?'Paket aktif: <b>'+esc(D.plan)+'</b>. Pilih paket lain untuk membayar; fitur terbuka otomatis setelah pembayaran berhasil.':'Harga contoh.'}")
 

@@ -59,6 +59,7 @@ a{color:inherit}button,input,select,textarea{font:inherit}
 .inv.stage .swipe{display:flex}.swipe::before{content:"";width:12px;height:12px;border-left:2px solid #fff;border-top:2px solid #fff;rotate:45deg;animation:swp 1.6s ease-in-out infinite}
 .swipe.hide{opacity:0}
 @keyframes swp{50%{translate:0 -6px}}
+.promo{display:flex;gap:8px;margin-top:14px}.promo input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.08em}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}

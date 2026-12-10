@@ -24,6 +24,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <div className="top">
         <a className="logo" href="/" style={{ fontSize: 26 }}>Rangkai</a>
         <form action="/logout" method="post" className="row2">
+          <a className="muted" href="/reseller">Program reseller</a>
           <span className="muted">{auth.user.email}</span>
           <button className="btn" style={{ minHeight: 40 }}>Keluar</button>
         </form>

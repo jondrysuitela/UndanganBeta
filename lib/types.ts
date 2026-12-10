@@ -11,7 +11,7 @@ export type Invitation = {
   created_at: string;
   updated_at: string;
 };
-export const RESERVED = ['login', 'logout', 'dashboard', 'buat', 'auth', 'api', 'tema', 'harga', 'admin', 'kamera', 'rangkai'];
+export const RESERVED = ['login', 'logout', 'dashboard', 'buat', 'auth', 'api', 'tema', 'harga', 'admin', 'kamera', 'rangkai', 'reseller', 'mitra', 'promo'];
 export const SLUG_RE = /^[a-z0-9][a-z0-9-]{2,39}$/;
 export const PRICES: Record<'premium' | 'eksklusif', number> = {
   premium: Number(process.env.PRICE_PREMIUM || 149000),

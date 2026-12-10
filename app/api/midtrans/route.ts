@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createHash } from 'crypto';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { settle } from '@/lib/promo';
 
 /** Notifikasi pembayaran Midtrans. Daftarkan URL ini di Midtrans: Settings > Payment > Notification URL. */
 export async function POST(req: NextRequest) {
@@ -24,6 +25,7 @@ export async function POST(req: NextRequest) {
     const until = new Date();
     until.setFullYear(until.getFullYear() + 1);
     await admin.from('invitations').update({ plan: pay.plan, paid_until: until.toISOString() }).eq('id', pay.invitation_id);
+    await settle(admin, pay);
   }
   return NextResponse.json({ ok: true });
 }

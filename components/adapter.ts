@@ -126,13 +126,21 @@ export function createApi(sb: SupabaseClient, inv: Invitation | null, mode: 'stu
       const { error } = await sb.from('invitations').update({ reveal_at: new Date(ts).toISOString() }).eq('id', inv!.id);
       if (error) throw error;
     },
-    async checkout(plan: string) {
+    async checkout(plan: string, promo?: string) {
       const r = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ invitationId: inv?.id, plan }),
+        body: JSON.stringify({ invitationId: inv?.id, plan, promo: promo || '' }),
       });
       return r.json();
+    },
+    async promo(code: string, plan: string) {
+      const r = await fetch('/api/promo', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ invitationId: inv?.id, plan, code }),
+      });
+      return r.json() as Promise<{ ok: boolean; message: string }>;
     },
   };
 }
