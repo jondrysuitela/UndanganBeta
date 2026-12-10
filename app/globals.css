@@ -8,7 +8,7 @@
 .app input{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
 .app .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--blush)}
 .app .pill.pub{background:#d8efd9;color:#1d4d22}
-.app .err{color:var(--ver);font-size:14px;margin:8px 0 0}
+.app .err{color:#c0392b;font-size:14px;margin:8px 0 0}
 .app .muted{color:var(--mut);font-size:14px}
 .app .acts2{display:flex;gap:8px;flex-wrap:wrap}
 .app .acts2 a,.app .acts2 button{min-height:40px;padding:0 14px;font-size:14px}

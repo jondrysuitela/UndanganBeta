@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Undangan Beta</title>
-<meta name="claude:search" content="Website studio undangan pernikahan digital dengan landing page, katalog 34 tema, paket harga, dan halaman pembuat undangan. Undangan demo punya sampul animasi, musik, hitung mundur, RSVP, buku ucapan, amplop digital, dan kamera tamu ala kamera sekali pakai yang fotonya baru terbuka pada waktu yang ditentukan. Mirip layanan undangan web dan aplikasi kamera acara seperti POV.">
+<meta name="claude:search" content="Website studio undangan pernikahan digital dengan landing page, katalog 36 tema, paket harga, dan halaman pembuat undangan. Undangan demo punya sampul animasi, musik, hitung mundur, RSVP, buku ucapan, amplop digital, dan kamera tamu ala kamera sekali pakai yang fotonya baru terbuka pada waktu yang ditentukan. Mirip layanan undangan web dan aplikasi kamera acara seperti POV.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Figtree:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Italiana&family=Marcellus&family=DM+Serif+Display:ital@0;1&family=Josefin+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -13,7 +13,7 @@
    PICTURE: ponsel berisi undangan yang berganti tema + kamera disposable dan cetakan foto bercap tanggal
    COLOUR and TYPE: terong tua #3b1f2b dominan, blush #f2d4cc pendukung, vermilion #e5482f aksen; Instrument Serif + Figtree
    LAYOUT: pita warna penuh selebar layar, kolom maks 1240px, tumpuk di bawah 600px */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#16100f);--ink:light-dark(#1d1715,#f4ece8);--mut:light-dark(#6d625d,#b9aaa3);--line:light-dark(#e7e0d9,#3a2c2a);--plum:#3b1f2b;--blush:light-dark(#f2d4cc,#4a2a31);--ver:#e5482f;--card:light-dark(#fff,#211816);--fd:'Instrument Serif',Georgia,serif;--fb:'Figtree',system-ui,sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#16100f);--ink:light-dark(#1d1715,#f4ece8);--mut:light-dark(#6d625d,#b9aaa3);--line:light-dark(#e7e0d9,#3a2c2a);--plum:#021c44;--blush:light-dark(#dbe6f6,#1b2a47);--ver:#0052a8;--card:light-dark(#fff,#211816);--fd:'Instrument Serif',Georgia,serif;--fb:'Figtree',system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
@@ -92,7 +92,7 @@ a{color:inherit}button,input,select,textarea{font:inherit}
 .nav nav a.on{background:var(--blush)}
 </style>
 <header class="nav" id="siteNav"><div class="wrap">
-<a class="logo" href="#home"><svg viewBox="0 0 32 32"><rect x="3" y="7" width="26" height="19" rx="3" fill="#3b1f2b"/><path d="M3 9l13 9 13-9" fill="none" stroke="#f2d4cc" stroke-width="2"/><circle cx="16" cy="18" r="3.4" fill="#e5482f"/></svg>Undangan Beta</a>
+<a class="logo" href="#home"><img src="/brand/logo-h.png" alt="Undangan Beta" style="height:44px;width:auto"></a>
 <nav><a href="#home" data-r="home">Beranda</a><a href="#tema" data-r="tema">Tema</a><a href="#harga" data-r="harga">Harga</a><a href="#kamera-info" data-r="home">Kamera Tamu</a><a href="#buat" data-r="buat" class="">Buat Undangan</a></nav>
 </div></header>
 
@@ -122,7 +122,7 @@ a{color:inherit}button,input,select,textarea{font:inherit}
 <section class="hero band"><div class="wrap">
 <div>
 <h1>Undangan yang dibuka tamu, lalu <em>dipotret</em> oleh mereka juga.</h1>
-<p>Undangan Beta membuat undangan pernikahan digital dengan 34 tema, musik, RSVP, dan amplop digital. Di hari H, link yang sama berubah jadi kamera sekali pakai untuk semua tamu.</p>
+<p>Undangan Beta membuat undangan pernikahan digital dengan 36 tema, musik, RSVP, dan amplop digital. Di hari H, link yang sama berubah jadi kamera sekali pakai untuk semua tamu.</p>
 <div class="acts"><a class="btn fill" href="#buat">Buat undangan</a><a class="btn" href="#undangan">Lihat contoh undangan</a></div>
 </div>
 <div class="stage" aria-hidden="true">
@@ -162,7 +162,7 @@ a{color:inherit}button,input,select,textarea{font:inherit}
 .rail>*{flex:0 0 clamp(170px,22vw,220px);scroll-snap-align:start}
 </style>
 <section class="band strip"><div class="wrap">
-<div class="shead"><h2>34 tema, dari kawung sogan sampai kobalt.</h2><a class="btn" href="#tema">Semua tema</a></div>
+<div class="shead"><h2>36 tema, dari kawung sogan sampai kobalt.</h2><a class="btn" href="#tema">Semua tema</a></div>
 <div class="rail" id="homeRail"></div>
 </div></section>
 
@@ -846,9 +846,9 @@ document.addEventListener('click',e=>{const u=e.target.closest('[data-use]');if(
 
 /* ---------- harga ---------- */
 const PL=[['Lembar','Rp0','/30 hari','Untuk acara sederhana',['8 tema gratis','Info acara, hitung mundur, peta','RSVP sederhana','Logo Undangan Beta di bawah halaman'],0],
-['Premium','Rp149.000','/1 tahun','Paling banyak dipilih',['Semua 34 tema dengan parallax','Kamera tamu, 10 jepretan per tamu','Musik koleksi atau lagu sendiri','Kisah cinta & galeri 12 foto','Amplop digital, QRIS & alamat kado','Siaran langsung & dress code','Tanpa logo Undangan Beta'],1],
+['Premium','Rp149.000','/1 tahun','Paling banyak dipilih',['Semua 36 tema dengan parallax','Kamera tamu, 10 jepretan per tamu','Musik koleksi atau lagu sendiri','Kisah cinta & galeri 12 foto','Amplop digital, QRIS & alamat kado','Siaran langsung & dress code','Tanpa logo Undangan Beta'],1],
 ['Eksklusif','Rp349.000','/1 tahun','Untuk acara besar',['Semua isi Premium','Kamera tamu hingga 27 jepretan per tamu','Slideshow foto untuk layar venue','Kartu meja dengan kode QR','Galeri 30 foto','Domain sendiri'],0]];
-$('#plans').innerHTML=PL.map(([n,p,u,s,li,h])=>`<div class="plan ${h?'hi':''}"><span class="note" style="${h?'color:#f2d4cc':''}">${s}</span><h3>${n}</h3><div class="pr">${p}<small>${u}</small></div><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn ${h?'fill':''}" href="#buat" style="justify-content:center">Pilih ${n}</a></div>`).join('');
+$('#plans').innerHTML=PL.map(([n,p,u,s,li,h])=>`<div class="plan ${h?'hi':''}"><span class="note" style="${h?'color:#bcd2f2':''}">${s}</span><h3>${n}</h3><div class="pr">${p}<small>${u}</small></div><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn ${h?'fill':''}" href="#buat" style="justify-content:center">Pilih ${n}</a></div>`).join('');
 const CM=[['Jumlah tema','8','34','34'],['Hitung mundur, peta, acara tak terbatas',1,1,1],['RSVP & buku ucapan',1,1,1],['Kamera tamu','—','10 jepretan','27 jepretan'],['Musik latar',0,1,1],['Unggah lagu sendiri',0,1,1],['Animasi suasana',0,1,1],['Galeri foto','—','12','30'],['Amplop digital & QRIS',0,1,1],['Siaran langsung',0,1,1],['Slideshow venue',0,0,1],['QR kartu meja',0,0,1],['Masa aktif','30 hari','1 tahun','1 tahun']];
 $('#cmp').innerHTML=`<thead><tr><th>Fitur</th><th>Lembar</th><th>Premium</th><th>Eksklusif</th></tr></thead><tbody>${CM.map(r=>`<tr>${r.map((c,i)=>`<td>${i?(c===1?'<span class="y">Ya</span>':c===0?'<span class="n">—</span>':c):c}</td>`).join('')}</tr>`).join('')}</tbody>`;
 
@@ -870,7 +870,7 @@ let tcat='Semua';
 const STEPHTML={
 akun:()=>`<h2>Akun & paket</h2><p class="lead">Data pemesan dipakai untuk menghubungi Anda soal undangan ini. Paket menentukan tema dan fitur yang bisa dipakai, dan bisa diganti kapan saja sebelum terbit.</p>
 <div class="grp"><h3>Data pemesan</h3><div class="cols">${FLD('Nama pemesan','owner.name',{req:1})}${FLD('Nomor WhatsApp','owner.wa',{req:1,t:'tel',im:'tel',ph:'08xxxxxxxxxx'})}${FLD('Email','owner.email',{t:'email',ph:'nama@email.com'})}</div></div>
-<div class="grp"><h3>Pilih paket</h3><div class="plans2">${[['lembar','Lembar','Rp0','8 tema gratis, info acara, peta, RSVP'],['premium','Premium','Rp149.000','34 tema dengan parallax, musik, galeri 12 foto, amplop, kamera tamu 10 jepretan'],['eksklusif','Eksklusif','Rp349.000','Semua Premium, kamera hingga 27 jepretan, slideshow venue, QR kartu meja, galeri 30 foto']].map(([id,n,p,d])=>`<button type="button" class="pc${D.plan===id?' on':''}" data-plan="${id}"><b>${n}</b><span>${p}</span><small>${d}</small></button>`).join('')}</div><div class="promo"><input id="promoIn" placeholder="Kode promo" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Kode promo"><button type="button" class="add" data-promo>Cek kode</button></div><p class="note" id="promoRes" role="status" style="margin:8px 0 0"></p><p class="note" style="margin:12px 0 0">Harga contoh. Pembayaran belum tersambung di versi ini.</p></div>`,
+<div class="grp"><h3>Pilih paket</h3><div class="plans2">${[['lembar','Lembar','Rp0','8 tema gratis, info acara, peta, RSVP'],['premium','Premium','Rp149.000','36 tema dengan parallax, musik, galeri 12 foto, amplop, kamera tamu 10 jepretan'],['eksklusif','Eksklusif','Rp349.000','Semua Premium, kamera hingga 27 jepretan, slideshow venue, QR kartu meja, galeri 30 foto']].map(([id,n,p,d])=>`<button type="button" class="pc${D.plan===id?' on':''}" data-plan="${id}"><b>${n}</b><span>${p}</span><small>${d}</small></button>`).join('')}</div><div class="promo"><input id="promoIn" placeholder="Kode promo" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Kode promo"><button type="button" class="add" data-promo>Cek kode</button></div><p class="note" id="promoRes" role="status" style="margin:8px 0 0"></p><p class="note" style="margin:12px 0 0">Harga contoh. Pembayaran belum tersambung di versi ini.</p></div>`,
 tema:()=>`<h2>Tema</h2><p class="lead">Pratinjau di bawah bergerak seperti undangan aslinya. Tema bertanda Premium butuh paket Premium atau Eksklusif.</p>${canTheme(D.theme)?'':lockMsg('theme')}
 <div class="grp"><h3>Gaya tampilan</h3><div class="plans2">${[['scroll','Halaman bergulir','Tamu menggulir halaman demi halaman dengan parallax.'],['stage','Panggung 3D','Panggung berlapis yang bergerak saat HP dimiringkan, isi berganti di kartu kaca.']].map(([id,n,d2])=>`<button type="button" class="pc${(D.style||(byId(D.theme).stage?'stage':'scroll'))===id?' on':''}" data-style="${id}"><b style="font-size:22px">${n}</b>${id==='stage'?lockB('theme'):''}<small>${d2}</small></button>`).join('')}</div></div><div class="filters" style="margin:0 0 16px">${CATS.map(c=>`<button type="button" class="${c===tcat?'on':''}" data-tcat="${c}">${c}</button>`).join('')}</div>
 <div class="tgrid">${T.filter(t=>tcat==='Semua'||t.cat===tcat).map(t=>`<button type="button" class="tpick${D.theme===t.id?' on':''}" data-pickt="${t.id}"><div class="mc">${liveHTML(t,T.indexOf(t))}${FREE.has(t.id)?'':'<span class="lk">Premium</span>'}</div><small>${t.name}</small></button>`).join('')}</div>`,

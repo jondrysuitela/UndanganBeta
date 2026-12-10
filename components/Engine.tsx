@@ -9,6 +9,7 @@ type Props = {
   mode: 'studio' | 'builder' | 'guest';
   inv?: Invitation | null;
   isOwner?: boolean;
+  startHash?: string;
 };
 
 declare global {
@@ -19,17 +20,20 @@ declare global {
   }
 }
 
-const ENGINE_VERSION = '6';
+const ENGINE_VERSION = '7';
 
 /**
  * Memasang tampilan Rangkai (landing, builder, undangan, kamera) lalu menjalankan engine.
  * Engine adalah JS biasa di /public/rangkai/engine.js, dijalankan sekali per muatan halaman.
  */
-export default function Engine({ mode, inv = null, isOwner = false }: Props) {
+export default function Engine({ mode, inv = null, isOwner = false, startHash }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (window.__rkLoaded) return; // cegah jalan dua kali (StrictMode / navigasi)
     window.__rkLoaded = true;
+    if (startHash && (!location.hash || location.hash === '#home')) history.replaceState(null, '', '#' + startHash);
+    // beranda lama diganti landing baru di "/"
+    if (startHash) addEventListener('hashchange', () => { if (!location.hash || location.hash === '#home') location.href = '/'; });
     window.RK_BOOT = {
       mode,
       inv: inv ? { id: inv.id, slug: inv.slug, plan: inv.plan, status: inv.status, reveal_at: inv.reveal_at } : null,
@@ -45,6 +49,6 @@ export default function Engine({ mode, inv = null, isOwner = false }: Props) {
     return () => {
       // engine memasang listener global; muat ulang penuh saat pindah halaman
     };
-  }, [mode, inv, isOwner]);
+  }, [mode, inv, isOwner, startHash]);
   return <div ref={ref} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: SHELL }} />;
 }

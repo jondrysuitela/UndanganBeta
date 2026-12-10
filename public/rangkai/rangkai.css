@@ -3,7 +3,7 @@
    PICTURE: ponsel berisi undangan yang berganti tema + kamera disposable dan cetakan foto bercap tanggal
    COLOUR and TYPE: terong tua #3b1f2b dominan, blush #f2d4cc pendukung, vermilion #e5482f aksen; Instrument Serif + Figtree
    LAYOUT: pita warna penuh selebar layar, kolom maks 1240px, tumpuk di bawah 600px */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#16100f);--ink:light-dark(#1d1715,#f4ece8);--mut:light-dark(#6d625d,#b9aaa3);--line:light-dark(#e7e0d9,#3a2c2a);--plum:#3b1f2b;--blush:light-dark(#f2d4cc,#4a2a31);--ver:#e5482f;--card:light-dark(#fff,#211816);--fd:'Instrument Serif',Georgia,serif;--fb:'Figtree',system-ui,sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#16100f);--ink:light-dark(#1d1715,#f4ece8);--mut:light-dark(#6d625d,#b9aaa3);--line:light-dark(#e7e0d9,#3a2c2a);--plum:#021c44;--blush:light-dark(#dbe6f6,#1b2a47);--ver:#0052a8;--card:light-dark(#fff,#211816);--fd:'Instrument Serif',Georgia,serif;--fb:'Figtree',system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}

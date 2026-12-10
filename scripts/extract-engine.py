@@ -115,8 +115,8 @@ js = '/* Rangkai engine: dihasilkan oleh scripts/extract-engine.py dari prototip
 # ---------- shell HTML ----------
 shell = re.sub(r'<style>.*?</style>', '', body, flags=re.S)
 shell = re.sub(r'<script>.*?</script>', '', shell, flags=re.S).strip()
-for a, b in [('href="#home"', 'href="/#home"'), ('href="#tema"', 'href="/#tema"'), ('href="#harga"', 'href="/#harga"'),
-             ('href="#kamera-info"', 'href="/#kamera-info"'), ('href="#buat"', 'href="/dashboard"')]:
+for a, b in [('href="#home"', 'href="/"'), ('href="#tema"', 'href="/tema#tema"'), ('href="#harga"', 'href="/#harga"'),
+             ('href="#kamera-info"', 'href="/#fitur"'), ('href="#buat"', 'href="/dashboard"')]:
     shell = shell.replace(a, b)
 shell = shell.replace('Undangan digital, tema, dan kamera tamu. Semua data di halaman ini adalah contoh.',
                       'Undangan digital, tema, dan kamera tamu.')
