@@ -56,8 +56,8 @@ rep("Harga contoh. Pembayaran belum tersambung di versi ini.",
     "${MODE==='builder'?'Paket aktif: <b>'+esc(D.plan)+'</b>. Pilih paket lain untuk membayar; fitur terbuka otomatis setelah pembayaran berhasil.':'Harga contoh.'}")
 
 # unggah file ke Supabase Storage
-rep("const putImg=async(f,max)=>{const{c,b}=await shrink(f,max,.82);if(assets){try{const a=await assets.upload(b);return '/_blob/'+a.id}catch(_){}}",
-    "const putImg=async(f,max)=>{const{c,b}=await shrink(f,max,.82);if(API&&MODE==='builder'){return await API.upload(b,'jpg')}")
+rep("const putImg=async(f,max,png)=>{const{c,b}=await shrink(f,max,.82,png?'image/png':'image/jpeg');if(assets){try{const a=await assets.upload(b);return '/_blob/'+a.id}catch(_){}}",
+    "const putImg=async(f,max,png)=>{const{c,b}=await shrink(f,max,.82,png?'image/png':'image/jpeg');if(API&&MODE==='builder'){return await API.upload(b,png?'png':'jpg')}")
 rep("let url='';if(assets){try{const a=await assets.upload(f);url='/_blob/'+a.id}catch(_){}}",
     "let url='';if(API&&MODE==='builder'){url=await API.upload(f,(f.name.split('.').pop()||'mp3').toLowerCase())}")
 
