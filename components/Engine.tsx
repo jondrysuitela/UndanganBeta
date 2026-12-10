@@ -19,7 +19,7 @@ declare global {
   }
 }
 
-const ENGINE_VERSION = '1';
+const ENGINE_VERSION = '2';
 
 /**
  * Memasang tampilan Rangkai (landing, builder, undangan, kamera) lalu menjalankan engine.
@@ -35,6 +35,7 @@ export default function Engine({ mode, inv = null, isOwner = false }: Props) {
       inv: inv ? { id: inv.id, slug: inv.slug, plan: inv.plan, status: inv.status, reveal_at: inv.reveal_at } : null,
       data: inv?.data && Object.keys(inv.data).length ? inv.data : null,
       isOwner,
+      tiles: process.env.NEXT_PUBLIC_MAP_TILE_URL || null,
     };
     window.RK_API = mode === 'studio' ? null : createApi(supabaseBrowser(), inv, mode);
     const s = document.createElement('script');
