@@ -2,7 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Invitation } from '@/lib/types';
 
-type Wish = { nm: string; at: string; ct: string; msg: string; ts: number };
+type Wish = { nm: string; at: string; ct: string; msg: string; ts: number; ans?: { ev?: string[]; q?: { q: string; a: string }[] } };
 type Photo = { k: string; uid: string; name: string; url: string; at: number };
 
 /** Jembatan antara engine (JS biasa) dan Supabase. Dipasang sebagai window.RK_API. */
@@ -65,14 +65,45 @@ export function createApi(sb: SupabaseClient, inv: Invitation | null, mode: 'stu
     },
     async addWish(w: Wish) {
       await need();
-      const { error } = await sb.from('wishes').insert({
-        invitation_id: inv!.id,
-        name: w.nm,
-        attend: w.at,
-        people: w.ct,
-        message: w.msg || null,
-      });
+      const { data, error } = await sb
+        .from('wishes')
+        .insert({ invitation_id: inv!.id, name: w.nm, attend: w.at, people: w.ct || null, message: w.msg || null })
+        .select('id')
+        .single();
       if (error) throw error;
+      const ans = w.ans || {};
+      if ((ans.ev && ans.ev.length) || (ans.q && ans.q.length)) {
+        // jawaban tambahan disimpan terpisah: hanya pengantin yang bisa membacanya
+        await sb.from('rsvp_answers').insert({ wish_id: data.id, invitation_id: inv!.id, answers: ans });
+      }
+    },
+    async listClaims() {
+      if (!inv) return [];
+      const uid = await ready;
+      const { data, error } = await sb.from('gift_claims').select('item,claimer').eq('invitation_id', inv.id);
+      if (error) throw error;
+      return (data || []).map((c) => ({ item: c.item as string, mine: c.claimer === uid }));
+    },
+    async claimGift(item: string, name: string) {
+      await need();
+      const { data, error } = await sb.from('gift_claims').insert({ invitation_id: inv!.id, item }).select('id').single();
+      if (error) throw new Error(error.code === '23505' ? 'Barang ini baru saja dipesan tamu lain' : error.message);
+      await sb.from('gift_notes').insert({ claim_id: data.id, invitation_id: inv!.id, name: name.slice(0, 60) });
+    },
+    async unclaimGift(item: string) {
+      const uid = await need();
+      const { error } = await sb.from('gift_claims').delete().eq('invitation_id', inv!.id).eq('item', item).eq('claimer', uid);
+      if (error) throw error;
+    },
+    async write(field: string, style: string, ctx: { a?: string; b?: string; cur?: string }) {
+      if (mode !== 'builder') return null;
+      const r = await fetch('/api/tulis', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ field, style, ...ctx }),
+      });
+      if (!r.ok) return null;
+      return (await r.json()) as { text: string };
     },
     async listWishes(): Promise<Wish[]> {
       if (!inv) return [];

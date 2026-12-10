@@ -60,6 +60,11 @@ a{color:inherit}button,input,select,textarea{font:inherit}
 .swipe.hide{opacity:0}
 @keyframes swp{50%{translate:0 -6px}}
 .promo{display:flex;gap:8px;margin-top:14px}.promo input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.08em}
+.aib{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:-4px}
+.inv .rq-ev{border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin:0;text-align:left;display:flex;flex-wrap:wrap;gap:6px 16px}.inv .rq-ev legend{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.75;padding:0 6px}.inv .rq-ev label{display:flex;gap:6px;align-items:center;font-size:15px}.inv .rq-ev input{width:18px!important;height:18px;min-height:0!important;padding:0!important;margin:0;flex:none;accent-color:var(--a)}
+.inv .rq-q{display:grid;gap:6px;text-align:left;font-size:14px}.inv .rq-q span{opacity:.8}
+.inv .wshl{display:grid;gap:10px;position:relative;z-index:1}.inv .wsi{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:1px solid var(--ln);border-radius:14px}
+.inv .wsi small{display:block;opacity:.7;font-size:13px}.inv .wsi.got b{text-decoration:line-through;opacity:.6}.inv .wsa{display:flex;gap:6px;flex-shrink:0;align-items:center}.inv .wsa .ib{min-height:38px;padding:0 14px;font-size:13px;margin:0}.inv .wsd{font-size:13px;opacity:.7}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}

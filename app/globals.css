@@ -69,3 +69,4 @@
 @keyframes wkb{from{transform:scale(1.04)}}
 @media (max-width:760px){.wall{grid-template-columns:1fr;grid-template-rows:1fr auto}.wside{flex-direction:row;flex-wrap:wrap;padding:12px;gap:10px}.wstrip,.wcount{display:none}.wqr{width:90px}.wpol img{max-width:86vw;max-height:58vh}}
 @media (prefers-reduced-motion:reduce){.wpol,.wbg,.wpol img{animation:none}}
+.app .tabs a.tab{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink);font-size:14px;text-decoration:none}.app .tabs a.tab.on{background:var(--ink);color:var(--bg)}

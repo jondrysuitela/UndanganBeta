@@ -20,12 +20,9 @@ export async function POST(req: NextRequest) {
   // Selisih harga bila naik dari Premium ke Eksklusif
   const price = PRICES[plan] - (inv.plan === 'premium' && plan === 'eksklusif' ? PRICES.premium : 0);
   const admin = supabaseAdmin();
-  // kode yang diketik menang; kalau kosong pakai kode reseller dari link ?ref=
   const typed = (promo || '').trim();
-  const refCode = req.cookies.get('rk_ref')?.value || '';
-  let pr = typed ? await resolvePromo(admin, typed, plan, price) : refCode ? await resolvePromo(admin, refCode, plan, price) : null;
-  if (typed && pr && !pr.ok) return NextResponse.json({ message: pr.message }, { status: 400 });
-  if (pr && !pr.ok) pr = null; // kode dari link tidak berlaku: abaikan diam-diam
+  const pr = typed ? await resolvePromo(admin, typed, plan, price) : null;
+  if (pr && !pr.ok) return NextResponse.json({ message: pr.message }, { status: 400 });
   const amount = pr && pr.ok ? pr.total : price;
   const orderId = `RK-${inv.id.slice(0, 8)}-${Date.now()}`;
   const row = {

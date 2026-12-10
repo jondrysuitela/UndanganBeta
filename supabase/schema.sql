@@ -309,47 +309,11 @@ create policy "buka: pemilik baca" on public.opens for select using (private.is_
 drop policy if exists "penerima: ganti kunci" on public.ushers;
 create policy "penerima: ganti kunci" on public.ushers for update
   using (uid = auth.uid()) with check (uid = auth.uid() and private.key_ok(invitation_id, key));
--- ---------- Tahap 2: kode promo, reseller, komisi ----------
+-- ---------- Kode promo & admin ----------
 create table if not exists public.admins (
   user_id uuid primary key references auth.users(id) on delete cascade
 );
 alter table public.admins enable row level security; -- hanya service role
-
-create table if not exists public.resellers (
-  id             uuid primary key default gen_random_uuid(),
-  user_id        uuid not null unique default auth.uid() references auth.users(id) on delete cascade,
-  name           text not null check (char_length(name) between 2 and 60),
-  phone          text check (char_length(phone) <= 20),
-  bank           text check (char_length(bank) <= 80),
-  code           text not null unique check (code ~ '^[A-Z0-9]{4,16}$'),
-  status         text not null default 'pending' check (status in ('pending','active','suspended')),
-  commission_pct int  not null default 20 check (commission_pct between 0 and 60),
-  created_at     timestamptz not null default now()
-);
-create or replace function public.guard_reseller() returns trigger
-language plpgsql set search_path = public as $$
-begin
-  if auth.role() is distinct from 'service_role' and current_user not in ('postgres','supabase_admin','service_role') then
-    if tg_op = 'INSERT' then
-      new.status := 'pending'; new.commission_pct := 20; new.user_id := auth.uid();
-    else
-      new.status := old.status; new.commission_pct := old.commission_pct; new.user_id := old.user_id;
-      if old.status <> 'pending' then new.code := old.code; end if;
-    end if;
-  end if;
-  return new;
-end $$;
-drop trigger if exists resellers_guard on public.resellers;
-create trigger resellers_guard before insert or update on public.resellers
-for each row execute function public.guard_reseller();
-alter table public.resellers enable row level security;
-drop policy if exists "reseller: diri sendiri" on public.resellers;
-create policy "reseller: diri sendiri" on public.resellers for select using (user_id = auth.uid());
-drop policy if exists "reseller: daftar" on public.resellers;
-create policy "reseller: daftar" on public.resellers for insert
-  with check (user_id = auth.uid() and coalesce((auth.jwt()->>'is_anonymous')::boolean,false) = false);
-drop policy if exists "reseller: ubah" on public.resellers;
-create policy "reseller: ubah" on public.resellers for update using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 create table if not exists public.promos (
   code        text primary key check (code ~ '^[A-Z0-9]{4,24}$'),
@@ -360,40 +324,16 @@ create table if not exists public.promos (
   used        int  not null default 0,
   starts_at   timestamptz,
   ends_at     timestamptz,
-  reseller_id uuid references public.resellers(id) on delete cascade,
   active      boolean not null default true,
   note        text,
   created_at  timestamptz not null default now(),
   check (kind <> 'percent' or value <= 100)
 );
 alter table public.promos enable row level security;
-create or replace function private.my_reseller() returns uuid
-language sql stable security definer set search_path = public as $$
-  select id from public.resellers where user_id = auth.uid()
-$$;
-revoke all on function private.my_reseller() from public;
-grant execute on function private.my_reseller() to authenticated;
-drop policy if exists "promo: reseller baca miliknya" on public.promos;
-create policy "promo: reseller baca miliknya" on public.promos for select using (reseller_id = private.my_reseller());
-
 alter table public.payments add column if not exists list_price int;
 alter table public.payments add column if not exists discount int not null default 0;
 alter table public.payments add column if not exists promo_code text;
 
-create table if not exists public.commissions (
-  order_id    text primary key references public.payments(order_id) on delete cascade,
-  reseller_id uuid not null references public.resellers(id) on delete cascade,
-  plan        text not null,
-  sale        int  not null,
-  amount      int  not null,
-  status      text not null default 'approved' check (status in ('approved','paid','void')),
-  paid_at     timestamptz,
-  created_at  timestamptz not null default now()
-);
-create index if not exists commissions_res_idx on public.commissions(reseller_id, created_at desc);
-alter table public.commissions enable row level security;
-drop policy if exists "komisi: reseller baca" on public.commissions;
-create policy "komisi: reseller baca" on public.commissions for select using (reseller_id = private.my_reseller());
 -- jadikan akun Anda admin (ganti email):
 -- insert into public.admins(user_id) select id from auth.users where email = 'anda@contoh.com';
 
@@ -414,3 +354,51 @@ revoke update on public.photos from anon, authenticated;
 grant update (hidden) on public.photos to authenticated;
 drop policy if exists "foto: penerima moderasi" on public.photos;
 create policy "foto: penerima moderasi" on public.photos for update using (private.is_usher(invitation_id));
+drop policy if exists "admin: baca diri sendiri" on public.admins;
+create policy "admin: baca diri sendiri" on public.admins for select using (user_id = auth.uid());
+-- ---------- Tahap 4: RSVP lengkap & wishlist kado ----------
+-- jawaban tambahan RSVP (acara yang dihadiri, pertanyaan pengantin): hanya pengantin yang bisa membaca
+create table if not exists public.rsvp_answers (
+  wish_id       uuid primary key references public.wishes(id) on delete cascade,
+  invitation_id uuid not null references public.invitations(id) on delete cascade,
+  answers       jsonb not null default '{}'::jsonb check (pg_column_size(answers) < 4000)
+);
+alter table public.rsvp_answers enable row level security;
+drop policy if exists "jawaban: tamu kirim" on public.rsvp_answers;
+create policy "jawaban: tamu kirim" on public.rsvp_answers for insert with check (
+  exists (select 1 from public.wishes w where w.id = wish_id and w.author = auth.uid() and w.invitation_id = rsvp_answers.invitation_id));
+drop policy if exists "jawaban: pemilik baca" on public.rsvp_answers;
+create policy "jawaban: pemilik baca" on public.rsvp_answers for select using (private.is_owner(invitation_id));
+
+-- wishlist kado: satu barang hanya bisa dipesan satu tamu
+create table if not exists public.gift_claims (
+  id            uuid primary key default gen_random_uuid(),
+  invitation_id uuid not null references public.invitations(id) on delete cascade,
+  item          text not null check (char_length(item) between 1 and 20),
+  claimer       uuid not null default auth.uid(),
+  created_at    timestamptz not null default now(),
+  unique (invitation_id, item)
+);
+alter table public.gift_claims enable row level security;
+drop policy if exists "kado: baca" on public.gift_claims;
+create policy "kado: baca" on public.gift_claims for select using (
+  exists (select 1 from public.invitations i where i.id = invitation_id and (i.status = 'published' or i.owner = auth.uid())));
+drop policy if exists "kado: pesan" on public.gift_claims;
+create policy "kado: pesan" on public.gift_claims for insert with check (
+  claimer = auth.uid() and exists (select 1 from public.invitations i where i.id = invitation_id and i.status = 'published'));
+drop policy if exists "kado: batal" on public.gift_claims;
+create policy "kado: batal" on public.gift_claims for delete using (claimer = auth.uid() or private.is_owner(invitation_id));
+
+-- nama pemesan kado: hanya pengantin yang tahu
+create table if not exists public.gift_notes (
+  claim_id      uuid primary key references public.gift_claims(id) on delete cascade,
+  invitation_id uuid not null references public.invitations(id) on delete cascade,
+  name          text not null check (char_length(name) between 1 and 60),
+  message       text check (char_length(message) <= 200)
+);
+alter table public.gift_notes enable row level security;
+drop policy if exists "catatan kado: tamu tulis" on public.gift_notes;
+create policy "catatan kado: tamu tulis" on public.gift_notes for insert with check (
+  exists (select 1 from public.gift_claims c where c.id = claim_id and c.claimer = auth.uid() and c.invitation_id = gift_notes.invitation_id));
+drop policy if exists "catatan kado: pemilik baca" on public.gift_notes;
+create policy "catatan kado: pemilik baca" on public.gift_notes for select using (private.is_owner(invitation_id));

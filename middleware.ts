@@ -19,7 +19,7 @@ export async function middleware(request: NextRequest) {
   );
   const { data } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
-  const needsLogin = ['/dashboard', '/buat', '/reseller', '/admin'].some((p) => path.startsWith(p));
+  const needsLogin = ['/dashboard', '/buat', '/admin'].some((p) => path.startsWith(p));
   if (needsLogin && (!data.user || data.user.is_anonymous)) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
@@ -30,5 +30,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/buat/:path*', '/reseller/:path*', '/admin/:path*', '/auth/:path*', '/login'],
+  matcher: ['/dashboard/:path*', '/buat/:path*', '/admin/:path*', '/auth/:path*', '/login'],
 };

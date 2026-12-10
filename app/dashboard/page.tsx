@@ -18,13 +18,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     .eq('owner', auth.user.id)
     .order('created_at', { ascending: false });
   const list = (data || []) as Invitation[];
+  const { data: isAdmin } = await sb.from('admins').select('user_id').eq('user_id', auth.user.id).maybeSingle();
 
   return (
     <main className="app">
       <div className="top">
         <a className="logo" href="/" style={{ fontSize: 26 }}>Rangkai</a>
         <form action="/logout" method="post" className="row2">
-          <a className="muted" href="/reseller">Program reseller</a>
+          {isAdmin && <a className="btn" href="/admin" style={{ minHeight: 40 }}>Admin</a>}
           <span className="muted">{auth.user.email}</span>
           <button className="btn" style={{ minHeight: 40 }}>Keluar</button>
         </form>
