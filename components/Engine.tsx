@@ -19,7 +19,7 @@ declare global {
   }
 }
 
-const ENGINE_VERSION = '5';
+const ENGINE_VERSION = '6';
 
 /**
  * Memasang tampilan Rangkai (landing, builder, undangan, kamera) lalu menjalankan engine.

@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import type { Invitation } from '@/lib/types';
 import NewInvite from './NewInvite';
+import Logo from '@/components/Logo';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +24,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   return (
     <main className="app">
       <div className="top">
-        <a className="logo" href="/" style={{ fontSize: 26 }}>Rangkai</a>
+        <Logo href="/" />
         <form action="/logout" method="post" className="row2">
           {isAdmin && <a className="btn" href="/admin" style={{ minHeight: 40 }}>Admin</a>}
           <span className="muted">{auth.user.email}</span>

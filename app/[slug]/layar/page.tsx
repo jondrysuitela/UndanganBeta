@@ -4,7 +4,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import Wall from './Wall';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Layar foto · Rangkai', robots: { index: false } };
+export const metadata: Metadata = { title: 'Layar foto · Undangan Beta', robots: { index: false } };
 
 export default async function LayarPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

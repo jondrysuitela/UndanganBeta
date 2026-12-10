@@ -4,7 +4,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import Scanner from './Scanner';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Penerima tamu · Rangkai', robots: { index: false } };
+export const metadata: Metadata = { title: 'Penerima tamu · Undangan Beta', robots: { index: false } };
 
 export default async function ScanPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

@@ -2,6 +2,7 @@
 import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import Logo from '@/components/Logo';
 
 function LoginForm() {
   const next = useSearchParams().get('next') || '/dashboard';
@@ -32,7 +33,7 @@ function LoginForm() {
 
   return (
     <main className="app" style={{ maxWidth: 460 }}>
-      <a className="logo" href="/" style={{ fontSize: 26 }}>Rangkai</a>
+      <Logo href="/" />
       <h1 style={{ marginTop: 28 }}>Masuk</h1>
       <p className="muted">Masuk untuk membuat dan mengelola undangan Anda. Tidak perlu kata sandi.</p>
       {state === 'sent' ? (

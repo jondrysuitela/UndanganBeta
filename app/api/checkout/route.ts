@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
   const serverKey = process.env.MIDTRANS_SERVER_KEY;
   if (!serverKey) {
     return NextResponse.json({
-      message: 'Pembayaran otomatis belum aktif. Hubungi admin Rangkai untuk mengaktifkan paket.',
+      message: 'Pembayaran otomatis belum aktif. Hubungi admin Undangan Beta untuk mengaktifkan paket.',
     });
   }
   const ins = await admin.from('payments').insert(row);
@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
     },
     body: JSON.stringify({
       transaction_details: { order_id: orderId, gross_amount: amount },
-      item_details: [{ id: plan, price: amount, quantity: 1, name: `Rangkai ${plan} - ${inv.slug}${pr && pr.ok ? ' (' + pr.code + ')' : ''}`.slice(0, 50) }],
+      item_details: [{ id: plan, price: amount, quantity: 1, name: `Undangan Beta ${plan} - ${inv.slug}${pr && pr.ok ? ' (' + pr.code + ')' : ''}`.slice(0, 50) }],
       customer_details: { email: auth.user.email },
       callbacks: { finish: `${site}/dashboard?bayar=selesai` },
     }),

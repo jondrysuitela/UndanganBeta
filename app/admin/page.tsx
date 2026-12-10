@@ -4,9 +4,10 @@ import {
   requireAdmin, setPlan, setStatus, deleteInvitation, setAdmin, createPromo, togglePromo, deletePromo, moderateWish,
 } from './actions';
 import Confirm from './Confirm';
+import Logo from '@/components/Logo';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Admin · Rangkai', robots: { index: false } };
+export const metadata: Metadata = { title: 'Admin · Undangan Beta', robots: { index: false } };
 
 const rp = (n: number) => 'Rp' + (n || 0).toLocaleString('id-ID');
 const d = (t?: string | null) => (t ? new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: '2-digit' }) : '–');
@@ -249,7 +250,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   return (
     <main className="app" style={{ maxWidth: 1200 }}>
       <div className="top">
-        <a className="logo" href="/" style={{ fontSize: 26 }}>Rangkai</a>
+        <Logo href="/" />
         <span className="row2"><span className="muted">{ctx.me.email}</span><a className="btn" href="/dashboard" style={{ minHeight: 40 }}>Dashboard</a></span>
       </div>
       <h1>Admin</h1>

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Rangkai · Undangan Digital',
+  title: 'Undangan Beta',
   description: 'Undangan pernikahan digital dengan 34 tema, musik, RSVP, amplop digital, dan kamera tamu.',
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };

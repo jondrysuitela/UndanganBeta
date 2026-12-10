@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import type { Invitation } from '@/lib/types';
 import PhotoManager from './PhotoManager';
+import Logo from '@/components/Logo';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +18,7 @@ export default async function FotoPage({ params }: { params: Promise<{ id: strin
   return (
     <main className="app" style={{ maxWidth: 1200 }}>
       <div className="top">
-        <a className="logo" href="/dashboard" style={{ fontSize: 26 }}>Rangkai</a>
+        <Logo href="/dashboard" />
         <a className="btn" href="/dashboard" style={{ minHeight: 40 }}>Kembali</a>
       </div>
       <h1>Foto kamera tamu</h1>
