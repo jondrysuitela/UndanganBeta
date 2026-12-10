@@ -396,3 +396,21 @@ drop policy if exists "komisi: reseller baca" on public.commissions;
 create policy "komisi: reseller baca" on public.commissions for select using (reseller_id = private.my_reseller());
 -- jadikan akun Anda admin (ganti email):
 -- insert into public.admins(user_id) select id from auth.users where email = 'anda@contoh.com';
+
+-- ---------- Tahap 3: layar foto langsung & moderasi ----------
+-- perangkat penerima tamu / layar acara juga boleh melihat foto (untuk dinding foto langsung)
+create or replace function private.photo_visible(inv_id uuid, guest_id uuid, is_hidden boolean) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.invitations i where i.id = inv_id and (
+      i.owner = auth.uid()
+      or guest_id = auth.uid()
+      or private.is_usher(inv_id)
+      or (i.status = 'published' and not is_hidden and (i.reveal_at is null or i.reveal_at <= now()))
+    ))
+$$;
+-- foto hanya boleh diubah kolom hidden-nya (mencegah path diarahkan ke file lain)
+revoke update on public.photos from anon, authenticated;
+grant update (hidden) on public.photos to authenticated;
+drop policy if exists "foto: penerima moderasi" on public.photos;
+create policy "foto: penerima moderasi" on public.photos for update using (private.is_usher(invitation_id));

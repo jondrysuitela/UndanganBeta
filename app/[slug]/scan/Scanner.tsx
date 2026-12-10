@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import jsQR from 'jsqr';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { parseQR } from '@/lib/qr';
+import { joinAsUsher } from '@/lib/usher';
 
 type Guest = { id: string; code: string; name: string; grp: string | null; seats: number };
 type Checkin = { id: string; guest_id: string | null; walkin_name: string | null; people: number; created_at: string };
@@ -47,24 +48,8 @@ export default function Scanner({ invId, title }: { invId: string; title: string
   // masuk sebagai penerima tamu memakai kunci dari link
   useEffect(() => {
     (async () => {
-      const LSK = 'rk_usher_' + invId;
-      const k = new URLSearchParams(location.search).get('k') || localStorage.getItem(LSK) || '';
-      let { data: u } = await sb.auth.getUser();
-      if (!u.user) {
-        const r = await sb.auth.signInAnonymously();
-        if (r.error) return setState('denied');
-        u = { user: r.data.user! };
-      }
-      if (!k) {
-        // pengantin yang sedang login tetap boleh memindai
-        const own = await sb.from('checkin_keys').select('key').eq('invitation_id', invId).maybeSingle();
-        if (own.error || !own.data) return setState(u.user?.is_anonymous ? 'nokey' : 'nokey');
-      } else {
-        const name = localStorage.getItem('rk_usher_name') || null;
-        const { error } = await sb.from('ushers').upsert({ invitation_id: invId, uid: u.user!.id, key: k, name }, { onConflict: 'invitation_id,uid' });
-        if (error) return setState('denied');
-        localStorage.setItem(LSK, k);
-      }
+      const r = await joinAsUsher(sb, invId, localStorage.getItem('rk_usher_name') || null);
+      if (r !== 'ok') return setState(r);
       await load();
       setState('ready');
     })();
